@@ -105,6 +105,22 @@
       #seasonBanner.show{ display:block; }
       #seasonBanner .greet{ font-family:"Orbitron",sans-serif; font-weight:800; margin-right:.5em; }
 
+      /* ---------- christmas string lights (one warm color only) ---------- */
+      #stringLights{
+        position:relative; z-index:5; display:none; height:36px;
+        border-top:2px solid rgba(255,217,160,.35);
+      }
+      #stringLights.show{ display:block; }
+      .bulb-drop{ position:absolute; top:0; width:2px; background:rgba(255,217,160,.4); transform:translateX(-50%); }
+      .bulb{
+        position:absolute; bottom:-11px; left:50%; transform:translateX(-50%);
+        width:10px; height:10px; border-radius:50%;
+        background:#ffe9bd;
+        box-shadow:0 0 10px 3px rgba(255,205,110,.75), 0 0 22px 6px rgba(255,190,80,.35);
+        animation:bulbTwinkle 2.6s ease-in-out infinite;
+      }
+      @keyframes bulbTwinkle{ 0%,100%{ opacity:1; } 50%{ opacity:.55; } }
+
       /* ---------- nav ---------- */
       header.nav{
         position:sticky; top:0; z-index:60;
@@ -430,6 +446,7 @@
     </div>
 
     <div id="seasonBanner" role="status"></div>
+    <div id="stringLights" aria-hidden="true"></div>
 
     <header class="nav">
       <div class="nav-in">
@@ -830,44 +847,62 @@
         var y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
         if (m === 12 && d >= 1 && d <= 25) return { id:"christmas", greet:"Merry Christmas",
           msg:"Christmas Classics and Ch 211 Christmas Carols are playing on all three networks.",
-          a1:"#e5323e", a2:"#1faa59", a3:"#ffd34d", fx:"snow" };
+          accent:"#ffd9a0", fx:"snow" };
         if ((m === 12 && d >= 26) || (m === 1 && d <= 2)) return { id:"newyear", greet:"Happy New Year",
           msg:"Ring in the New Year with golden-age classics on all three networks.",
-          a1:"#ffd34d", a2:"#c0c8dc", a3:"#ffb52e", fx:"sparkle" };
+          accent:"#ffd34d", fx:"motes" };
         if (m === 2 && d >= 8 && d <= 14) return { id:"valentines", greet:"Happy Valentine's Day",
           msg:"Romance classics are in the spotlight on all three networks.",
-          a1:"#ff4d7e", a2:"#e0204d", a3:"#ffb3c6", fx:"motes" };
+          accent:"#ff4d7e", fx:"motes" };
         if (m === 3 && d >= 11 && d <= 17) return { id:"stpatricks", greet:"Happy St. Patrick's Day",
           msg:"A lucky run of classics, streaming green on all three networks.",
-          a1:"#22c55e", a2:"#15803d", a3:"#ffd34d", fx:"motes" };
+          accent:"#22c55e", fx:"motes" };
         if (inWindow(now, easterSunday(y), 7)) return { id:"easter", greet:"Happy Easter",
           msg:"Spring classics and family favorites on all three networks.",
-          a1:"#b18cff", a2:"#ff9ecf", a3:"#8ef0c1", fx:"motes" };
+          accent:"#b18cff", fx:"motes" };
         if (inWindow(now, nthWeekday(y, 4, 0, 2), 7)) return { id:"mothers", greet:"Happy Mother's Day",
           msg:"Family favorites and heartwarming classics on all three networks.",
-          a1:"#ff7eb0", a2:"#e75480", a3:"#ffd1e8", fx:"motes" };
+          accent:"#ff7eb0", fx:"motes" };
         if (inWindow(now, nthWeekday(y, 5, 0, 3), 7)) return { id:"fathers", greet:"Happy Father's Day",
           msg:"Westerns, war films and adventure classics on all three networks.",
-          a1:"#3b82f6", a2:"#64748b", a3:"#22d3ee", fx:"motes" };
+          accent:"#3b82f6", fx:"motes" };
         if (m === 10 && d >= 24 && d <= 31) return { id:"halloween", greet:"Happy Halloween",
           msg:"Spooky season: Night of the Living Dead and the horror classics are on.",
-          a1:"#ff7a1a", a2:"#8b2eff", a3:"#a3e635", fx:"motes" };
+          accent:"#ff7a1a", fx:"motes" };
         if (m === 11 && d >= 8 && d <= 11) return { id:"veterans", greet:"Veterans Day",
           msg:"Honoring those who served — Ch 214 War Films plays all day.",
-          a1:"#e5323e", a2:"#3b82f6", a3:"#f5f7ff", fx:"motes" };
+          accent:"#3b82f6", fx:"motes" };
         if (inWindow(now, nthWeekday(y, 10, 4, 4), 7)) return { id:"thanksgiving", greet:"Happy Thanksgiving",
           msg:"Grateful for the classics — family favorites on all three networks.",
-          a1:"#f59e0b", a2:"#b45309", a3:"#ff7847", fx:"motes" };
+          accent:"#f59e0b", fx:"motes" };
         return null;
+      }
+      function buildStringLights(){
+        var strip = document.getElementById("stringLights");
+        if (!strip || strip.classList.contains("show")) return;
+        var count = Math.max(10, Math.floor(window.innerWidth / 52));
+        for (var i = 0; i < count; i++){
+          var drop = document.createElement("span");
+          drop.className = "bulb-drop";
+          drop.style.left = ((i + 0.5) * (100 / count)) + "%";
+          drop.style.height = (10 + (i % 3) * 5) + "px";
+          var bulb = document.createElement("span");
+          bulb.className = "bulb";
+          bulb.style.animationDelay = ((i % 5) * 0.35) + "s";
+          drop.appendChild(bulb);
+          strip.appendChild(drop);
+        }
+        strip.classList.add("show");
       }
       var season = getSeason(new Date());
       var fxMode = "orbs";
+      var seasonAccent = null;
       if (season){
-        var root = document.documentElement.style;
-        root.setProperty("--a1", season.a1);
-        root.setProperty("--a2", season.a2);
-        root.setProperty("--a3", season.a3);
+        /* The site's own accent colors stay untouched in every season;
+           seasonal decoration uses the season's single accent color only. */
+        seasonAccent = season.accent;
         document.body.dataset.season = season.id;
+        if (season.id === "christmas") buildStringLights();
         var banner = document.getElementById("seasonBanner");
         banner.innerHTML = '<span class="greet"></span><span class="bmsg"></span>';
         banner.querySelector(".greet").textContent = season.greet;
@@ -901,13 +936,11 @@
       function spawnPart(){
         if (fxMode === "snow") return { kind:"snow", x: Math.random() * W, y: -12, r: 1 + Math.random() * 2.6,
           vy: .5 + Math.random() * 1.1, sway: Math.random() * 6.28, a: .35 + Math.random() * .55 };
-        if (fxMode === "sparkle") return { kind:"sparkle", x: Math.random() * W, y: Math.random() * H,
-          r: 1 + Math.random() * 2, life: 0, max: 90 + Math.random() * 120 };
         if (fxMode === "motes") return { kind:"mote", x: Math.random() * W, y: H + 10, r: 1 + Math.random() * 2.2,
           vy: .25 + Math.random() * .5, sway: Math.random() * 6.28, a: .25 + Math.random() * .4 };
         return null;
       }
-      var accentRgb = hexRgb(cssVar("--a3") || "#21e6ff");
+      var accentRgb = hexRgb(seasonAccent || cssVar("--a3") || "#21e6ff");
       function frame(t){
         ctx.clearRect(0, 0, W, H);
         var speed = document.body.classList.contains("playing") ? 2.1 : 1;
@@ -925,17 +958,12 @@
         if (fxMode !== "orbs"){
           var target = fxMode === "snow" ? 110 : 60;
           while (parts.length < target){ var np = spawnPart(); if (np) parts.push(np); else break; }
-          parts = parts.filter(function(p){ return p.y < H + 20 && (p.kind !== "sparkle" || p.life < p.max); });
+          parts = parts.filter(function(p){ return p.y < H + 20; });
           parts.forEach(function(p){
             if (p.kind === "snow"){
               p.y += p.vy * speed; p.sway += .012; p.x += Math.sin(p.sway) * .6;
               ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29);
               ctx.fillStyle = "rgba(255,255,255," + p.a + ")"; ctx.fill();
-            } else if (p.kind === "sparkle"){
-              p.life++;
-              var tw = Math.sin((p.life / p.max) * Math.PI);
-              ctx.beginPath(); ctx.arc(p.x, p.y, p.r * tw + .3, 0, 6.29);
-              ctx.fillStyle = "rgba(255,215,110," + (tw * .9) + ")"; ctx.fill();
             } else {
               p.y -= p.vy * speed; p.sway += .01; p.x += Math.sin(p.sway) * .4;
               ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29);
