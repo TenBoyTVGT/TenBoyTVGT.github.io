@@ -1,0 +1,16 @@
+{
+  "name": "Ten Boy TV GT",
+  "short_name": "Ten Boy TV GT",
+  "description": "Ten Boy TV GT — three free TV networks in one app: Ten Boy TV, The Good Old Days Network, and Timeless Treasures Network. Watch, stream, vibe — 24/7.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#030409",
+  "theme_color": "#030409",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
