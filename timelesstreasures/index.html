@@ -426,8 +426,11 @@
   #xmasLights .bulb.d2{margin-top:17px}
   #xmasLights .bulb.d2::before{top:-17px;height:17px}
   #xmasLights .bulb.d2::after{top:-11px}
-  /* Every bulb glows the same warm gold — string lights only, never rainbow */
+  /* Classic multi-color string lights — red, green, blue and warm gold bulbs */
   #xmasLights .bulb{background:#ffd98a;box-shadow:0 0 13px 3px rgba(255,205,110,.75)}
+  #xmasLights .bulb:nth-child(4n+1){background:#ff4545;box-shadow:0 0 13px 3px rgba(255,69,69,.75)}
+  #xmasLights .bulb:nth-child(4n+2){background:#3ddc5a;box-shadow:0 0 13px 3px rgba(61,220,90,.75)}
+  #xmasLights .bulb:nth-child(4n+3){background:#4da3ff;box-shadow:0 0 13px 3px rgba(77,163,255,.75)}
   @keyframes twinkle{from{filter:brightness(.6)}to{filter:brightness(1.3)}}
   html[data-hatch-target="tv"] #xmasLights, html[data-hatch-view="widget"] #xmasLights{display:none}
   @media (prefers-reduced-motion:reduce){ #xmasLights .bulb{animation:none} }
